@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小向</title>
+    <link rel="shortcut icon" href="bitbug_favicon.ico">
+    <style>
+        * {
+            margin: 0px;
+            padding: 0px;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* 防止出现滚动条 */
+        }
+
+        body {
+            background: black;
+            perspective: 1000px;
+            position: relative;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .box {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 200px auto;
+            transform-style: preserve-3d;
+            cursor: move;
+            user-select: none;
+            transform: rotateX(-20deg) rotateY(45deg);
+        }
+
+        .text {
+            color: white;
+            font-size: 30px;
+            text-align: center;
+            position: absolute;
+            top: 50px;
+            width: 100%;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .minbox {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .minbox li {
+            list-style: none;
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+
+        .maxbox {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .maxbox li {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 50%;
+            margin-top: -100px;
+            margin-left: -100px;
+            opacity: 0;
+            transition: all 1s;
+        }
+
+        .minbox li:nth-child(1) {
+            transform: translateY(-50px) rotateX(90deg);
+            background: url(img/01.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .minbox li:nth-child(2) {
+            transform: translateY(50px) rotateX(90deg);
+            background: url(img/02.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .minbox li:nth-child(3) {
+            transform: translateX(-50px) rotateY(90deg);
+            background: url(img/03.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .minbox li:nth-child(4) {
+            transform: translateX(50px) rotateY(90deg);
+            background: url(img/04.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .minbox li:nth-child(5) {
+            transform: translateZ(50px);
+            background: url(img/05.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .minbox li:nth-child(6) {
+            transform: translateZ(-50px);
+            background: url(img/06.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .maxbox li:nth-child(1) {
+            transform: translateY(-100px) rotateX(90deg);
+            background: url(img/1.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .maxbox li:nth-child(2) {
+            transform: translateY(100px) rotateX(90deg);
+            background: url(img/2.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .maxbox li:nth-child(3) {
+            transform: translateX(-100px) rotateY(90deg);
+            background: url(img/3.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .maxbox li:nth-child(4) {
+            transform: translateX(100px) rotateY(90deg);
+            background: url(img/4.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .maxbox li:nth-child(5) {
+            transform: translateZ(100px);
+            background: url(img/5.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .maxbox li:nth-child(6) {
+            transform: translateZ(-100px);
+            background: url(img/6.jpg) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .box:hover .maxbox li {
+            width: 400px;
+            height: 400px;
+            opacity: 0.9;
+            margin-top: -200px;
+            margin-left: -200px;
+        }
+
+        .box:hover .maxbox li:nth-child(1) {
+            transform: translateY(-200px) rotateX(90deg);
+        }
+
+        .box:hover .maxbox li:nth-child(2) {
+            transform: translateY(200px) rotateX(90deg);
+        }
+
+        .box:hover .maxbox li:nth-child(3) {
+            transform: translateX(-200px) rotateY(90deg);
+        }
+
+        .box:hover .maxbox li:nth-child(4) {
+            transform: translateX(200px) rotateY(90deg);
+        }
+
+        .box:hover .maxbox li:nth-child(5) {
+            transform: translateZ(200px);
+        }
+
+        .box:hover .maxbox li:nth-child(6) {
+            transform: translateZ(-200px);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="text">小向请拖拽</div>
+    <div class="box">
+        <ul class="minbox">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
+        <ul class="maxbox">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ul>
+    </div>
+
+    <script>
+const box = document.querySelector('.box');
+let isDragging = false;
+let currentX;
+let currentY;
+let initialX;
+let initialY;
+let xRotation = 20;
+let yRotation = 0;
+
+box.addEventListener('mousedown', dragStart);
+document.addEventListener('mousemove', drag);
+document.addEventListener('mouseup', dragEnd);
+
+function dragStart(e) {
+    if (e.target.closest('.box')) {
+        isDragging = true;
+        box.classList.add('hovering'); // 添加hovering类
+        initialX = e.clientX - xRotation;
+        initialY = e.clientY - yRotation;
+        e.preventDefault();
+    }
+}
+
+function drag(e) {
+    if (isDragging) {
+        e.preventDefault();
+        currentX = e.clientX - initialX;
+        currentY = e.clientY - initialY;
+
+        xRotation = currentX;
+        yRotation = currentY;
+
+        box.style.transform = `rotateX(${-yRotation}deg) rotateY(${xRotation}deg)`;
+    }
+}
+
+function dragEnd(e) {
+    isDragging = false;
+    box.classList.remove('hovering'); // 移除hovering类
+}
+
+// 添加普通的hover效果
+box.addEventListener('mouseenter', () => {
+    if (!isDragging) {
+        box.classList.add('hovering');
+    }
+});
+
+box.addEventListener('mouseleave', () => {
+    if (!isDragging) {
+        box.classList.remove('hovering');
+    }
+});
+
+        // 添加文字爱心流星雨效果
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const texts = ['  XYH','  ❤  ', '  HWX'];
+        const fontSize = 20;  // 增大字体，增加间距
+        const columns = canvas.width / (fontSize * 2);  // 增加列间距
+
+        // 每列文字的Y轴坐标
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100;
+        }
+
+        function draw () {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ffb6c1';
+            ctx.globalAlpha = 0.8;
+            ctx.font = fontSize + 'px arial';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = texts[Math.floor(Math.random() * texts.length)];
+                ctx.fillText(text, i * fontSize * 2, drops[i] * fontSize);  // 增加水平间距
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.99) {  // 降低重置概率
+                    drops[i] = 0;
+                }
+                drops[i] += 2;  // 降低下落速度
+            }
+        }
+
+        setInterval(draw, 60);  // 降低绘制频率
+
+
+
+        // 窗口大小改变时重新设置画布大小
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+
+</html>
